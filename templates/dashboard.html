@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Security & Monitoring Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Header -->
+        <header class="dashboard-header">
+            <div class="header-left">
+                <h1><i class="fas fa-shield-alt"></i> Security Monitoring System</h1>
+                <span class="subtitle">Weapon Detection & Environmental Sensors</span>
+            </div>
+            <div class="header-right">
+                <div class="system-time" id="systemTime"></div>
+                <div class="system-status" id="systemStatus">
+                    <span class="status-badge status-online">
+                        <i class="fas fa-circle"></i> System Online
+                    </span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Left Panel: Camera Feed -->
+            <div class="panel camera-panel">
+                <div class="panel-header">
+                    <h2><i class="fas fa-video"></i> Live Camera Feed</h2>
+                    <div class="threat-indicator" id="threatIndicator">
+                        <span class="threat-count">0</span> Threats Detected
+                    </div>
+                </div>
+                <div class="panel-body">
+                    <div class="video-container">
+                        <img src="{{ url_for('video_feed') }}" alt="Live Feed" id="videoFeed">
+                        <div class="video-overlay">
+                            <div class="detection-stats" id="detectionStats">
+                                <div class="stat-item">
+                                    <i class="fas fa-camera"></i>
+                                    <span>Camera 1: <span id="cam1Count">0</span></span>
+                                </div>
+                                <div class="stat-item">
+                                    <i class="fas fa-camera"></i>
+                                    <span>Camera 2: <span id="cam2Count">0</span></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Panel: Sensors & System Info -->
+            <div class="panel-group">
+                <!-- Detection Alerts -->
+                <div class="panel alerts-panel">
+                    <div class="panel-header">
+                        <h2><i class="fas fa-exclamation-triangle"></i> Recent Detections</h2>
+                    </div>
+                    <div class="panel-body">
+                        <div class="alerts-container" id="alertsContainer">
+                            <div class="no-alerts">
+                                <i class="fas fa-check-circle"></i>
+                                <p>No threats detected</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sensor Modules Grid -->
+                <div class="panel sensors-panel">
+                    <div class="panel-header">
+                        <h2><i class="fas fa-microchip"></i> Sensor Modules</h2>
+                    </div>
+                    <div class="panel-body">
+                        <div class="sensors-grid" id="sensorsGrid">
+                            <!-- Sensors will be dynamically added here -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- System Health -->
+                <div class="panel system-panel">
+                    <div class="panel-header">
+                        <h2><i class="fas fa-server"></i> System Health</h2>
+                    </div>
+                    <div class="panel-body">
+                        <div class="system-metrics">
+                            <div class="metric-item">
+                                <div class="metric-label">
+                                    <i class="fas fa-microchip"></i> CPU Usage
+                                </div>
+                                <div class="metric-value">
+                                    <div class="progress-bar">
+                                        <div class="progress-fill" id="cpuProgress" style="width: 0%"></div>
+                                    </div>
+                                    <span id="cpuValue">0%</span>
+                                </div>
+                            </div>
+                            <div class="metric-item">
+                                <div class="metric-label">
+                                    <i class="fas fa-memory"></i> Memory Usage
+                                </div>
+                                <div class="metric-value">
+                                    <div class="progress-bar">
+                                        <div class="progress-fill" id="memoryProgress" style="width: 0%"></div>
+                                    </div>
+                                    <span id="memoryValue">0%</span>
+                                </div>
+                            </div>
+                            <div class="metric-item">
+                                <div class="metric-label">
+                                    <i class="fas fa-thermometer-half"></i> Temperature
+                                </div>
+                                <div class="metric-value">
+                                    <span id="tempValue">0°C</span>
+                                </div>
+                            </div>
+                            <div class="metric-item">
+                                <div class="metric-label">
+                                    <i class="fas fa-clock"></i> Uptime
+                                </div>
+                                <div class="metric-value">
+                                    <span id="uptimeValue">00:00:00</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alert Sound (hidden) -->
+    <audio id="alertSound" preload="auto">
+        <source src="data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBjGJ0fPTgjMGHm7A7+OZUA8PVKnn77RiGgU7kuX0xnMlBSl+zPLaizsIGGS46+mlUhILTaXh8bllHAU1jtHz2YU1BxtnvOvnnFESC1Cn4/S1Zh0FM4zR8thZLhIKS5Tj7bReFgczis/z2YY2Bxpqv+zknlESC06o4/OzYhwFNY3S89N/MQYfb7/s4ptNDwxPqOPzsGEaBja" type="audio/wav">
+    </audio>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
