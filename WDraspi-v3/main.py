@@ -36,12 +36,13 @@ class ExtJSONProvider(DefaultJSONProvider):
 # ═══════════════════════════════════════════════════════
 
 # ── Configuration ──────────────────────────────────────
-MODEL_PATH        = './best.pt'
+MODEL_PATH        = './best_ncnn_model'   # NCNN — 2-3x faster on ARM/Raspberry Pi
 CAM_REAR_LEFT     = "/dev/video0"   # Rear left  → weapon detection
 CAM_REAR_RIGHT    = "/dev/video2"   # Rear right → weapon detection
 CAM_FRONT         = "/dev/video1"   # Front      → face recognition (placeholder)
-DETECT_EVERY_N    = 5               # Run YOLO every N frames
-INFER_SIZE        = 320             # YOLO input resolution
+DETECT_EVERY_N    = 3               # Run YOLO every N frames (was 5)
+INFER_SIZE        = 416             # YOLO input resolution (was 320 — bigger = finds small weapons)
+CONF_THRESHOLD    = 0.35            # Detection confidence threshold (was 0.45)
 FRAME_W, FRAME_H  = 480, 640
 TARGET_FPS        = 15
 WEB_PORT          = 5000
@@ -81,7 +82,15 @@ print("🔄 Loading YOLO model...")
 try:
     yolo_model = YOLO(MODEL_PATH)
     yolo_model.overrides['imgsz'] = INFER_SIZE
-    print("✅ YOLO model loaded")
+    yolo_model.overrides['conf']  = CONF_THRESHOLD
+    yolo_model.overrides['iou']   = 0.45    # NMS IOU threshold
+    yolo_model.overrides['max_det'] = 20    # max detections per frame
+    # Warm up the model with a dummy frame (removes first-frame latency)
+    import numpy as _np
+    _dummy = _np.zeros((INFER_SIZE, INFER_SIZE, 3), dtype=_np.uint8)
+    yolo_model(_dummy, verbose=False)
+    del _dummy, _np
+    print(f"✅ YOLO model loaded | imgsz={INFER_SIZE} | conf={CONF_THRESHOLD}")
 except Exception as e:
     print(f"❌ YOLO load failed: {e}")
     yolo_model = None
@@ -188,7 +197,7 @@ def process_detections(frame, results, cam_label):
                                    result.boxes.conf,
                                    result.boxes.cls):
             conf_val = float(conf)
-            if conf_val < 0.45:
+            if conf_val < CONF_THRESHOLD:
                 continue
 
             x1, y1, x2, y2 = box.cpu().numpy()
@@ -269,15 +278,26 @@ def rear_camera_thread():
         if not use_placeholder_r:
             fr = cv2.rotate(fr, cv2.ROTATE_90_CLOCKWISE)
 
-        # YOLO inference alternating between cameras
+        # YOLO inference — both cameras in one batched call (faster than alternating)
         if yolo_model and frame_counter % DETECT_EVERY_N == 0:
-            cam_turn = (frame_counter // DETECT_EVERY_N) % 2
-            if cam_turn == 0 and not use_placeholder_l:
-                small = cv2.resize(fl, (INFER_SIZE, INFER_SIZE))
-                results_l = yolo_model(small, verbose=False)
-            elif cam_turn == 1 and not use_placeholder_r:
-                small = cv2.resize(fr, (INFER_SIZE, INFER_SIZE))
-                results_r = yolo_model(small, verbose=False)
+            batch = []
+            batch_map = []   # track which slot → which camera
+
+            if not use_placeholder_l:
+                batch.append(cv2.resize(fl, (INFER_SIZE, INFER_SIZE)))
+                batch_map.append('l')
+            if not use_placeholder_r:
+                batch.append(cv2.resize(fr, (INFER_SIZE, INFER_SIZE)))
+                batch_map.append('r')
+
+            if batch:
+                # Single model call with a list → batch inference
+                batch_results = yolo_model(batch, verbose=False)
+                for res, cam_id in zip(batch_results, batch_map):
+                    if cam_id == 'l':
+                        results_l = [res]
+                    else:
+                        results_r = [res]
 
         # Draw detections
         det_l = process_detections(fl, results_l if not use_placeholder_l else [], "CAM-L")

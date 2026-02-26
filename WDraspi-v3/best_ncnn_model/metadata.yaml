@@ -1,0 +1,19 @@
+description: Ultralytics best model trained on model/data.yaml
+author: Ultralytics
+date: '2026-02-26T11:42:58.897822'
+version: 8.3.170
+license: AGPL-3.0 License (https://ultralytics.com/license)
+docs: https://docs.ultralytics.com
+stride: 32
+task: detect
+batch: 1
+imgsz:
+- 416
+- 416
+names:
+  0: guns
+  1: knife
+args:
+  batch: 1
+  half: false
+channels: 3
