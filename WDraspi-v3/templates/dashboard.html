@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WDRASPI TACTICAL — Smart Vest System</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+</head>
+<body>
+
+<!-- ═══════════════════ HEADER ═══════════════════ -->
+<header class="hdr">
+  <div class="hdr-left">
+    <span class="logo-mark">◈</span>
+    <span class="logo-text">WDRASPI<span class="logo-accent">TACTICAL</span></span>
+    <span class="logo-ver">V2.0</span>
+  </div>
+  <nav class="hdr-nav">
+    <button class="nav-btn active" data-tab="dashboard"><i class="fas fa-th-large"></i> DASHBOARD</button>
+    <button class="nav-btn" data-tab="modules"><i class="fas fa-microchip"></i> MODULES</button>
+    <button class="nav-btn" data-tab="alerts"><i class="fas fa-bell"></i> ALERTS</button>
+    <button class="nav-btn" data-tab="logs"><i class="fas fa-list-alt"></i> LOGS</button>
+  </nav>
+  <div class="hdr-right">
+    <div class="sys-badge" id="sysBadge">
+      <span class="pulse-dot"></span>
+      <span id="sysStatus">SYSTEM ONLINE</span>
+    </div>
+    <div class="hdr-clock" id="hdrClock">--:--:--</div>
+    <button class="icon-btn" title="Settings"><i class="fas fa-cog"></i></button>
+  </div>
+</header>
+
+<!-- ═══════════════════ MAIN AREA ═══════════════════ -->
+<main class="workspace">
+
+  <!-- ── TAB: DASHBOARD ── -->
+  <div class="tab-pane active" id="tab-dashboard">
+    <div class="dash-grid">
+
+      <!-- ▌ REAR CAMERAS ▐ -->
+      <section class="card cam-rear-card">
+        <div class="card-hdr">
+          <span><i class="fas fa-camera-rotate"></i> REAR SURVEILLANCE</span>
+          <div class="cam-pills">
+            <span class="cam-pill" id="pillCamL">CAM-L</span>
+            <span class="cam-pill" id="pillCamR">CAM-R</span>
+          </div>
+          <div class="threat-badge" id="threatBadge">
+            <i class="fas fa-shield-alt"></i>
+            <span id="threatCount">0</span> THREATS
+          </div>
+        </div>
+        <div class="video-wrap">
+          <img id="rearFeed" src="/video_feed/rear" alt="Rear Feed" />
+          <div class="vid-overlay">
+            <div class="vid-stat"><i class="fas fa-crosshairs"></i> CAM-L: <b id="cam1Count">0</b></div>
+            <div class="vid-stat"><i class="fas fa-crosshairs"></i> CAM-R: <b id="cam2Count">0</b></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ▌ FRONT CAMERA ▐ -->
+      <section class="card cam-front-card">
+        <div class="card-hdr">
+          <span><i class="fas fa-user-check"></i> BIOMETRIC SCAN</span>
+          <span class="cam-pill" id="pillCamF">CAM-F</span>
+        </div>
+        <div class="video-wrap front-wrap">
+          <img id="frontFeed" src="/video_feed/front" alt="Front Feed" />
+          <div class="face-overlay" id="faceOverlay">
+            <div class="face-label" id="faceLabel">SCANNING...</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ▌ ALERT LOG ▐ -->
+      <section class="card alerts-card">
+        <div class="card-hdr">
+          <span><i class="fas fa-exclamation-circle"></i> ALERT PROTOCOL LOG</span>
+          <button class="txt-btn" id="clearAlertsBtn">CLEAR LOG</button>
+        </div>
+        <div class="alerts-scroll" id="alertsContainer">
+          <div class="no-alert-msg"><i class="fas fa-check-shield"></i><p>ALL CLEAR — No threats detected</p></div>
+        </div>
+      </section>
+
+      <!-- ▌ SYSTEM HEALTH ▐ -->
+      <section class="card sys-card">
+        <div class="card-hdr"><span><i class="fas fa-server"></i> SYSTEM</span></div>
+        <div class="sys-metrics">
+          <div class="metric">
+            <div class="metric-top">
+              <span><i class="fas fa-microchip"></i> CPU LOAD</span>
+              <span id="cpuVal">0%</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill" id="cpuBar" style="width:0%"></div></div>
+          </div>
+          <div class="metric">
+            <div class="metric-top">
+              <span><i class="fas fa-memory"></i> MEMORY</span>
+              <span id="memVal">0%</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill mem" id="memBar" style="width:0%"></div></div>
+          </div>
+          <div class="metric-row">
+            <div class="mini-metric">
+              <div class="mm-label"><i class="fas fa-thermometer-half"></i> TEMP</div>
+              <div class="mm-val" id="tempVal">--°C</div>
+            </div>
+            <div class="mini-metric">
+              <div class="mm-label"><i class="fas fa-clock"></i> UPTIME</div>
+              <div class="mm-val" id="uptimeVal">--</div>
+            </div>
+            <div class="mini-metric">
+              <div class="mm-label"><i class="fas fa-brain"></i> YOLO</div>
+              <div class="mm-val" id="yoloStatus">--</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ▌ SENSOR MODULES PREVIEW ▐ -->
+      <section class="card sensors-preview-card">
+        <div class="card-hdr">
+          <span><i class="fas fa-atom"></i> SENSOR MODULES</span>
+          <div class="hdr-actions">
+            <span class="module-count"><span id="activeModules">0</span> ACTIVE / <span id="totalModules">0</span> TOTAL</span>
+            <button class="primary-btn" id="addModuleBtn">
+              <i class="fas fa-plus"></i> ADD MODULE
+            </button>
+          </div>
+        </div>
+        <div class="sensors-grid" id="sensorsGrid">
+          <!-- filled by JS -->
+        </div>
+      </section>
+
+    </div><!-- end dash-grid -->
+  </div><!-- end tab-dashboard -->
+
+  <!-- ── TAB: MODULES ── -->
+  <div class="tab-pane" id="tab-modules">
+    <div class="modules-page">
+      <div class="page-hdr">
+        <div>
+          <h2>SENSOR MODULE GRID</h2>
+          <p class="page-sub">Real-time telemetry and environmental diagnostics for WDraspi tactical units.</p>
+        </div>
+        <button class="primary-btn" id="addModuleBtn2">
+          <i class="fas fa-plus"></i> REGISTER MODULE
+        </button>
+      </div>
+      <div class="sensors-grid large" id="sensorsGridFull">
+        <!-- filled by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ── TAB: ALERTS ── -->
+  <div class="tab-pane" id="tab-alerts">
+    <div class="alerts-page">
+      <h2>FULL ALERT HISTORY</h2>
+      <div class="alerts-scroll full" id="alertsHistoryContainer">
+        <div class="no-alert-msg"><i class="fas fa-check-shield"></i><p>No alerts recorded</p></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── TAB: LOGS ── -->
+  <div class="tab-pane" id="tab-logs">
+    <div class="logs-page">
+      <h2>SYSTEM LOG</h2>
+      <div class="log-area" id="logArea"></div>
+    </div>
+  </div>
+
+</main>
+
+<!-- ═══════════════════ ADD MODULE MODAL ═══════════════════ -->
+<div class="modal-backdrop" id="modalBackdrop" style="display:none">
+  <div class="modal-box">
+    <div class="modal-hdr">
+      <div class="modal-title">
+        <i class="fas fa-microchip"></i>
+        <span>ADD NEW MODULE</span>
+      </div>
+      <button class="close-btn" id="modalClose"><i class="fas fa-times"></i></button>
+    </div>
+
+    <div class="modal-body">
+      <div class="modal-left">
+        <div class="form-group">
+          <label>MODULE ID / SERIAL NUMBER</label>
+          <input type="number" id="modId" placeholder="e.g.  9" min="1" max="99" />
+        </div>
+
+        <div class="form-group">
+          <label>MODULE TYPE</label>
+          <select id="modType">
+            <option value="heartrate">Heart Rate Monitor</option>
+            <option value="gas">Gas / Chemical Sensor</option>
+            <option value="temperature">Temperature Sensor</option>
+            <option value="humidity">Humidity Sensor</option>
+            <option value="motion">Motion Detector (PIR)</option>
+            <option value="pressure">Pressure Sensor</option>
+            <option value="light">Light Sensor</option>
+            <option value="sound">Sound Level Meter</option>
+            <option value="gps">GPS Tracker</option>
+            <option value="uv">UV Radiation Sensor</option>
+            <option value="radiation">Radiation Detector</option>
+            <option value="custom">Custom / Other</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>DISPLAY NAME</label>
+          <input type="text" id="modName" placeholder="e.g.  UV Sensor" />
+        </div>
+
+        <div class="form-group form-row">
+          <div>
+            <label>UNIT</label>
+            <input type="text" id="modUnit" placeholder="e.g.  mW/cm²" />
+          </div>
+          <div>
+            <label>ICON (emoji)</label>
+            <input type="text" id="modIcon" placeholder="☀️" maxlength="4" />
+          </div>
+        </div>
+
+        <div class="form-group form-row">
+          <div>
+            <label>ALERT MIN</label>
+            <input type="number" id="modAlertMin" placeholder="e.g.  0" />
+          </div>
+          <div>
+            <label>ALERT MAX</label>
+            <input type="number" id="modAlertMax" placeholder="e.g.  10" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>DESCRIPTION / SPECIFICATIONS</label>
+          <textarea id="modDesc" rows="3" placeholder="Enter hardware specs, pin details, notes..."></textarea>
+        </div>
+      </div>
+
+      <div class="modal-right">
+        <div class="pin-diagram">
+          <div class="pin-title">PIN MAPPING DIAGRAM</div>
+          <div class="pin-board" id="pinBoard">
+            <div class="pin-row">
+              <span class="pin data">●</span><span class="pin data">●</span>
+              <span class="pin data">●</span><span class="pin null">○</span>
+            </div>
+            <div class="pin-row">
+              <span class="pin data">●</span><span class="pin null">○</span>
+              <span class="pin null">○</span><span class="pin data">●</span>
+            </div>
+            <div class="pin-legend">
+              <span><span class="pin data small">●</span> DATA</span>
+              <span><span class="pin null small">○</span> NULL</span>
+            </div>
+            <div class="pin-label" id="pinLabel">WDP-GPIO V2.1</div>
+          </div>
+          <div class="mod-preview" id="modPreview">
+            <div class="preview-icon" id="previewIcon">🔌</div>
+            <div class="preview-name" id="previewName">New Module</div>
+            <div class="preview-id" id="previewId">MOD-??</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <div class="modal-msg" id="modalMsg"></div>
+      <button class="ghost-btn" id="modalCancel">CANCEL</button>
+      <button class="primary-btn" id="modalRegister">
+        <i class="fas fa-plug"></i> REGISTER MODULE
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Alert sound (generated tone) -->
+<audio id="alertSound" preload="auto">
+  <source src="data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBjGJ0fPTgjMGHm7A7+OZUA8PVKnn77RiGgU7kuX0xnMlBSl+zPLaizsIGGS46+mlUhILTaXh8bllHAU1jtHz2YU1BxtnvOvnnFESC1Cn4/S1Zh0FM4zR8thZLhIKS5Tj7bReFgczis/z2YY2Bxpqv+zknlESC06o4/OzYhwFNY3S89N/MQYfb7/s4ptNDwxPqOPzsGEaBja" type="audio/wav" />
+</audio>
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
